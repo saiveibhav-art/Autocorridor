@@ -18,6 +18,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.getcwd())
+for _m in ("friction", "corridor"):
+    sys.modules.pop(_m, None)          # avoid running a stale copy cached in the console
 import friction as fr
 from corridor import prepare_cost, least_cost_path, corridor_swath, xy_to_rc
 
@@ -59,19 +61,14 @@ def build(layers, p):
     slp, m3 = layers["slope"]
     st, m5 = layers["settlement_dist"]
     roads, _ = layers["roads"]
-    lcc = np.full(lc.shape, 50.0, "float32")       # same default as friction.py
-    for k, v in p["lc"].items():
-        lcc[lc == k] = v
     parts = {
-        "landcover": fr._scale(lcc),
+        "landcover": fr.landcover_cost_from_table(lc, p["lc"]),
         "canopy": fr.canopy_cost(can),
         "slope": fr.slope_cost(slp, p["slope"]["flat_deg"], p["slope"]["max_deg"]),
         "settlement_dist": fr.proximity_cost(st, p["decay"]["settlement"]),
     }
-    f = sum(p["weights"][k] * parts[k] for k in parts).astype("float32")
-    f = f + float(p["road_penalty"]) * roads
-    f[m1 | m2 | m3 | m5] = fr.NODATA
-    return f
+    masks = [m1, m3, m5] + ([m2] if p["weights"].get("canopy", 0) > 0 else [])
+    return fr.compose_friction(parts, p["weights"], p["road_penalty"], roads, masks)
 
 
 def dilate(m, r):
