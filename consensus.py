@@ -14,6 +14,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.getcwd())
+for _m in ("sensitivity", "friction", "corridor"):
+    sys.modules.pop(_m, None)          # avoid running a stale copy cached in the console
 import sensitivity as s
 
 
