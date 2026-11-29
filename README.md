@@ -90,6 +90,20 @@ This measures robustness to the settings I chose to test, **not** the probabilit
 ### Corridor width depends on the tolerance
 In an earlier run (placeholder resistance values, before the cited ones were added), 2 / 5 / 10 / 20 % tolerance gave 12,791 / 25,472 / 47,382 / 120,041 cells (≈ 11.5 / 22.9 / 42.6 / 108 km²). The tolerance has no biological meaning; report corridors as a range, and tie the width to species-specific guidance before using it.
 
+## Automatic data fetch and patch-to-patch mode (experimental)
+
+### `autobox.py`: location in, ready-to-run folder out
+`prepare_run("site_name", lat, lon, size_km)` draws a square box around a point, picks the UTM zone, fetches elevation (Copernicus GLO-30), land cover (ESA WorldCover), canopy (Hansen) and OpenStreetMap roads, derives settlements from the built-up class, and writes `runs/<name>/` with the data, a config and a `SOURCES.txt`. It refuses locations outside a rough bounding box of India, because the resistance values come from one study in southern India.
+
+Tested on one box only (Bannerghatta). Compared with the hand-assembled surface for the same box, the automatic friction map correlated at 0.92, the 5 % corridors overlapped by 0.95 (Jaccard), but only 49 % of the least-cost *line* lay within 150 m of the old one: the line is a near-tie between routes, the corridor is not.
+
+### `cores.py` and `linkages.py`: corridors between habitat cores
+Cores are WorldCover tree-cover patches of at least a chosen size. One cost-distance run from all cores at once assigns every cell to its cheapest core; cores whose regions touch are neighbours, and each pair gets a least-cost path and a 5 % corridor. Links whose path runs through a third core are dropped. Optionally, cores separated by gaps below a chosen distance can be merged (`merge_gap_m`; unsourced, off by default).
+
+Demonstration box, cores of at least 25 ha: 5,504 tree-cover patches, 31 cores, 72 neighbouring pairs, 71 links after dropping one pass-through link. Link costs range from 44 to 8,857 (friction units × cells, comparable only within one run), lengths from 0.1 to 10.7 km. The largest core (about 2,390 ha) has 10 links, all within 3.5 km. The two points used in the earlier point-to-point demonstration fall in cores of 30 ha and 278 ha that are not neighbours; the cheapest route between them runs through three other cores.
+
+**Limits:** the 25 ha threshold is for testing the software, not a habitat requirement, and these fragments are far smaller than what large mammals need (to be checked against a source); cores are class 10 only, so dry forest classed as shrubland is not counted; no validation; one small box, so costs and links say little about the wider landscape.
+
 ## Limitations
 
 - **No validation** against GPS collars, camera traps, conflict records, or expert-drawn corridors.
