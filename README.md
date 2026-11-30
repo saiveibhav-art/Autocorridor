@@ -104,6 +104,27 @@ Demonstration box, cores of at least 25 ha: 5,504 tree-cover patches, 31 cores, 
 
 **Limits:** the 25 ha threshold is for testing the software, not a habitat requirement, and these fragments are far smaller than what large mammals need (to be checked against a source); cores are class 10 only, so dry forest classed as shrubland is not counted; no validation; one small box, so costs and links say little about the wider landscape.
 
+## Quick start (QGIS 3.34; tested on Windows only)
+
+1. Download the repository (Code → Download ZIP), unzip it, and note the folder that contains `autobox.py`.
+2. In QGIS open Plugins → Python Console. Paste these lines **one at a time**, pressing Enter after each. Replace the path in the first line.
+
+```python
+CODE = r"C:\path\to\Autocorridor-main"
+exec(open(CODE + r"\quickstart.py", encoding="utf-8").read())
+quickstart("my_site", 12.80, 77.60, base_dir=CODE)
+```
+
+The first call downloads the data for a 20 km box around the point, builds the friction surface (several minutes) and prints a table of habitat-patch sizes. Choose the minimum core size from a source (the value below is only an example), then run:
+
+```python
+quickstart("my_site", 12.80, 77.60, base_dir=CODE, min_ha=100)
+```
+
+This finds links between neighbouring cores, prints the weakest ones, and adds four layers to your project. Everything is saved in `runs/my_site/output/`.
+
+Notes: it needs an internet connection; locations outside a rough bounding box of India are refused, because the resistance values come from one study in southern India; results are a screening scenario and are **not validated**.
+
 ## Limitations
 
 - **No validation** against GPS collars, camera traps, conflict records, or expert-drawn corridors.
