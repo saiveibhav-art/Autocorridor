@@ -107,7 +107,7 @@ Demonstration box, cores of at least 25 ha: 5,504 tree-cover patches, 31 cores, 
 ## Quick start (QGIS 3.34; tested on Windows only)
 
 1. Download the repository (Code → Download ZIP), unzip it, and note the folder that contains `autobox.py`.
-2. In QGIS open Plugins → Python Console. Paste these lines **one at a time**, pressing Enter after each. Replace the path in the first line.
+2. In QGIS, open Plugins → Python Console. Paste these lines **one at a time**, pressing Enter after each. Replace the path in the first line.
 
 ```python
 CODE = r"C:\path\to\Autocorridor-main"
@@ -124,6 +124,8 @@ quickstart("my_site", 12.80, 77.60, base_dir=CODE, min_ha=100)
 This finds links between neighbouring cores, prints the weakest ones, and adds four layers to your project. Everything is saved in `runs/my_site/output/`.
 
 Notes: it needs an internet connection; locations outside a rough bounding box of India are refused, because the resistance values come from one study in southern India; results are a screening scenario and are **not validated**.
+
+**Testing it for us?** Please follow the [tester guide](TESTING.md) and report where you get stuck.
 
 ## Limitations
 
