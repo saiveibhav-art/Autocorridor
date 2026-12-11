@@ -1,5 +1,20 @@
 # AutoCorridor
 
+## What is this?
+Animals move through landscapes, but not all parts are equally easy. A forest is easy to cross; a motorway, a town, or open farmland is hard. If two patches of forest are separated by such land, how well they are connected depends on the routes between them. AutoCorridor builds a simple model of this from free map data.
+
+**Key terms**
+- **Habitat core:** a patch of suitable habitat large enough to count. Here, a patch of tree cover above a minimum size that you choose.
+- **Resistance (friction) surface:** a map where every 30 m cell has a number for how hard it is for the animal to cross it. Forest is low; roads, buildings and steep slopes are high.
+- **Least-cost path:** the route between two places with the lowest total friction. Think of a hiking map where steepness is the "cost": the least-cost path is the easiest trail.
+- **Corridor (swath):** the least-cost path is only one line, and a nearly identical route may exist next to it. The corridor is every cell that lies on a route within a small margin (here 5 %) of the best one. A wide corridor means many near-equal alternatives.
+- **Link:** a least-cost path plus corridor between two neighbouring cores.
+- **Cost units:** friction x cells. They only mean something when compared within one run.
+
+**Example (demonstration box near Bannerghatta, Karnataka, about 20 x 20 km):** the tool found 5,504 tree-cover patches, 31 of them at least 25 ha, and 71 links between neighbouring ones. The weakest links in the model join small fragments 7 to 11 km apart. The largest forest block (about 2,390 ha) has 10 links, all within 3.5 km. The 25 ha cut-off is a test value, not a habitat requirement.
+
+**What it can help with:** screening where the cheapest routes between forest patches run, which links are weakest in the model, and how much those answers change when assumptions change.
+**What it cannot do:** tell you where animals actually move. It has not been validated against any movement data.
 A small PyQGIS/Python tool that turns raw raster and vector layers (elevation, land cover, canopy cover, roads, settlements) into an ecological **resistance (friction) surface** and computes a **least-cost path and corridor swath** between two points. It also includes a one-at-a-time **sensitivity analysis** and a **consensus map** that show how much the result depends on the settings.
 
 > **Status: methods demonstration, not validated.** The resistance values are partly taken from a published elephant study and partly my own choices. Nothing here has been compared with animal movement data. **Do not use the output for conservation or planning decisions.** The point of the project is the workflow and an honest look at how fragile such a model is.
@@ -137,6 +152,7 @@ Notes: it needs an internet connection; locations outside a rough bounding box o
 - **Pure-Python pathfinding** is fine for ~20 km × 20 km at 30 m (a few seconds per path) but would be too slow for state-sized grids.
 - **The demonstration box covers the northern, largely urban edge of the Bannerghatta landscape**, not the main elephant corridors.
 - **Tested in one environment only:** the standalone QGIS 3.34 install on Windows, one study box, one start/end pair.
+- **Land-cover accuracy.** ESA WorldCover had the highest global accuracy of the open global land cover maps in an independent validation (the four maps compared ranged from 73.4 % to 83.8 %). Accuracy falls to about 50 % in heterogeneous areas such as urban fringes and mixed shrub/grass/tree landscapes, the built-up class is mapped relatively poorly, and all maps tend to overestimate tree cover (Xu et al. 2024, *Remote Sensing of Environment*, "Comparative validation of recent 10 m-resolution global land cover maps"; summarised by Carter et al. 2024, Land & Carbon Lab). The demonstration box is a heterogeneous landscape, and no local accuracy assessment was done.
 
 ## How to run
 
